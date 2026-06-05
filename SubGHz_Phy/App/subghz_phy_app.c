@@ -380,7 +380,6 @@ static void OnRxDone(uint8_t *payload, uint16_t size, int16_t rssi, int8_t LoraS
 	  {
 		  memcpy(TlvBuffer, BufferRx, RxBufferSize); // Hacemos la copia segura
 		  TlvBufferSize = RxBufferSize;              // Guardamos el tamaño
-		  tlv_rx_ready = 1;                          // Avisamos al main
 	  }
 	  /* Run PingPong process in background*/
 	  UTIL_SEQ_SetTask((1 << CFG_SEQ_Task_SubGHz_Phy_App_Process), CFG_SEQ_Prio_0);
