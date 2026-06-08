@@ -62,6 +62,8 @@ typedef struct {
 
 /* Private define ------------------------------------------------------------*/
 /* USER CODE BEGIN PD */
+#define ACCEL_SENSITIVITY 4096.0f
+#define GYRO_SENSITIVITY  16.4f
 /* USER CODE END PD */
 
 /* Private macro -------------------------------------------------------------*/
@@ -187,8 +189,11 @@ static uint8_t tlv_decode(const uint8_t *buf, uint16_t len,
 /*
  * Imprime por UART2 la trama decodificada en formato ASCII legible.
  */
+/*
+ * Imprime por UART2 la trama decodificada en formato ASCII legible.
+ */
 static void telemetry_print(const TelemetryFrame_t *f, int8_t rssi) {
-	char buf[256];
+	char buf[512]; /* Aumentado a 512 para evitar desbordamientos con los nuevos floats */
 	int pos = 0;
 
 	pos += snprintf(buf + pos, sizeof(buf) - pos,
@@ -199,27 +204,39 @@ static void telemetry_print(const TelemetryFrame_t *f, int8_t rssi) {
 		/* Convertir lat/lon de int32 (×100000) a grados decimales */
 		float lat_f = f->lat / 100000.0f;
 		float lon_f = f->lon / 100000.0f;
+		float speed_scaled = f->speed / 100.0f;
 		pos += snprintf(buf + pos, sizeof(buf) - pos,
 				"GPS  | Hora(ART): %02d:%02d:%02d\r\n", f->hour, f->minute,
 				f->second);
 		pos += snprintf(buf + pos, sizeof(buf) - pos,
 				"GPS  | Lat: %.5f  Lon: %.5f\r\n", lat_f, lon_f);
+
+		/* Agregamos la velocidad aquí, asumiendo que el valor viene en nudos o km/h según tu TX */
 		pos += snprintf(buf + pos, sizeof(buf) - pos,
-				"GPS  | Altitud: %d m\r\n", f->altitude);
+				"GPS  | Altitud: %d m | Vel: %0.2fkm/h\r\n", f->altitude, speed_scaled);
 	} else {
 		pos += snprintf(buf + pos, sizeof(buf) - pos, "GPS  | Sin fix\r\n");
 	}
 
 	if (f->has_imu) {
+		/* Aplicamos el factor de escala convirtiendo a float */
+		float acc_x_g = f->acc_x / ACCEL_SENSITIVITY;
+		float acc_y_g = f->acc_y / ACCEL_SENSITIVITY;
+		float acc_z_g = f->acc_z / ACCEL_SENSITIVITY;
+
+		float gyr_x_dps = f->gyr_x / GYRO_SENSITIVITY;
+		float gyr_y_dps = f->gyr_y / GYRO_SENSITIVITY;
+		float gyr_z_dps = f->gyr_z / GYRO_SENSITIVITY;
+
+		/* Imprimimos con formato de 2 decimales para Accel y 1 para Gyro, igual que en tu TX */
 		pos += snprintf(buf + pos, sizeof(buf) - pos,
-				"ACCEL| X:%6d  Y:%6d  Z:%6d (LSB)\r\n", f->acc_x, f->acc_y,
-				f->acc_z);
-		pos += snprintf(buf + pos, sizeof(buf) - pos,
-				"GYRO | X:%6d  Y:%6d  Z:%6d (LSB)\r\n", f->gyr_x, f->gyr_y,
-				f->gyr_z);
-		pos += snprintf(buf + pos, sizeof(buf) - pos, "TEMP | %.2f C\r\n",
-				f->temperature);
+				"IMU  | A: %+.2fg %+.2fg %+.2fg | G: %+.1fdps %+.1fdps %+.1fdps\r\n",
+				acc_x_g, acc_y_g, acc_z_g, gyr_x_dps, gyr_y_dps, gyr_z_dps);
 	}
+
+	/* Agregamos Temperatura, Humedad y Presión (fuera del if(has_imu) por si vienen de un BMP/SHT externo) */
+	pos += snprintf(buf + pos, sizeof(buf) - pos, "ENV  | Temp: %.2f C | Hum: %.2f %% | Pres: %lu Pa\r\n",
+			f->temperature, f->humidity, f->pressure);
 
 	pos += snprintf(buf + pos, sizeof(buf) - pos,
 			"===========================\r\n");
