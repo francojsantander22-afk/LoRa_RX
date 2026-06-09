@@ -362,19 +362,6 @@ static void OnRxDone(uint8_t *payload, uint16_t size, int16_t rssi, int8_t LoraS
 	  }
 	  /* Record Received Signal Strength*/
 	  RssiValue = rssi;
-	  /* Record payload content*/
-	  APP_LOG(TS_ON, VLEVEL_H, "payload. size=%d \n\r", size);
-
-	  /* === CAMBIO AQUÍ: Se usa RxBufferSize en lugar de PAYLOAD_LEN === */
-	  for (int i = 0; i < RxBufferSize; i++)
-	  {
-	    APP_LOG(TS_OFF, VLEVEL_H, "%02X ", BufferRx[i]); // Añadido un espacio para legibilidad
-	    if (i % 16 == 15)
-	    {
-	      APP_LOG(TS_OFF, VLEVEL_H, "\n\r");
-	    }
-	  }
-	  APP_LOG(TS_OFF, VLEVEL_H, "\n\r");
 	  /* Solo activar el flag si NO es un comando CONF ni un ACK — es un TLV de telemetría */
 	  if (RxBufferSize > 0 && strncmp((const char*)BufferRx, "CONF:", 5) != 0)
 	  {
@@ -476,16 +463,7 @@ static void PingPong_Process(void)
 	        }
 
 	        // === COMPORTAMIENTO ECO/ACK REGULAR ===
-	        APP_LOG(TS_ON, VLEVEL_L, "--- PAQUETE PING RECIBIDO ---\n\r");
-	        for (int i = 0; i < RxBufferSize; i++)
-	        {
-	          APP_LOG(TS_OFF, VLEVEL_L, "%02X ", BufferRx[i]); // Cambiado a VLEVEL_L
-	          if (i % 16 == 15)
-	          {
-	            APP_LOG(TS_OFF, VLEVEL_L, "\n\r");
-	          }
-	        }
-	        APP_LOG(TS_OFF, VLEVEL_L, "\n\r");
+	        APP_LOG(TS_ON, VLEVEL_L, "--- PAQUETE PING RECIBIDO ---\n\r");;
 
 	        HAL_Delay(RX_TIME_MARGIN);
 	        memset(BufferTx, 0, MAX_APP_BUFFER_SIZE);

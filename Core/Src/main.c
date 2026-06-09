@@ -62,7 +62,7 @@ typedef struct {
 
 /* Private define ------------------------------------------------------------*/
 /* USER CODE BEGIN PD */
-#define ACCEL_SENSITIVITY 4096.0f
+#define ACCEL_SENSITIVITY 4096.0f  /* LSB/g (Ej: para rango +-8g) */
 #define GYRO_SENSITIVITY  16.4f
 /* USER CODE END PD */
 
