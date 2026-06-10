@@ -182,7 +182,9 @@ static uint8_t tlv_decode(const uint8_t *buf, uint16_t len,
 		}
 		i += length;
 	}
-
+	HAL_GPIO_WritePin(LED_BLUE_GPIO_Port, LED_BLUE_Pin, GPIO_PIN_SET);
+	HAL_Delay(50);
+	HAL_GPIO_WritePin(LED_BLUE_GPIO_Port, LED_BLUE_Pin, GPIO_PIN_RESET);
 	return (out->has_gps || out->has_imu) ? 1 : 0;
 }
 
