@@ -44,6 +44,8 @@
 #define TLV_TAG_BAT_VOLT   0x0B
 #define TLV_TAG_BAT_SOC    0x0C
 #define TLV_TAG_MAG_ANGLE  0x0D
+#define TLV_TAG_BAT_TEMP   0x0E
+#define TLV_TAG_HEATER     0x0F
 
 /* Resultado del parseo TLV */
 typedef struct {
@@ -62,6 +64,8 @@ typedef struct {
 	uint16_t bat_volt;  // mV
 	uint8_t bat_soc;    // %
 	uint16_t mag_angle; // grados * 100
+	float bat_temp;      // temperatura de la batería (DS18B20)
+	uint8_t heater_on;   // 1 = ON, 0 = OFF
 } TelemetryFrame_t;
 
 	/* Private define ------------------------------------------------------------*/
@@ -180,6 +184,7 @@ typedef struct {
 					out->pressure = (uint32_t) ((buf[i] << 24)
 							| (buf[i + 1] << 16) | (buf[i + 2] << 8)
 							| buf[i + 3]);
+				    break;
 				}
 			case TLV_TAG_BAT_VOLT:
 				if (length == 2) {
@@ -201,6 +206,18 @@ typedef struct {
 			default:
 				/* TAG desconocido — saltar su payload y continuar */
 				break;
+			case TLV_TAG_BAT_TEMP:
+			    if (length == 2) {
+			        int16_t raw = (int16_t) ((buf[i] << 8) | buf[i + 1]);
+			        out->bat_temp = raw / 100.0f;
+			    }
+			    break;
+
+			case TLV_TAG_HEATER:
+			    if (length == 1) {
+			        out->heater_on = buf[i];
+			    }
+			    break;
 			}
 			i += length;
 		}
@@ -274,7 +291,12 @@ typedef struct {
 				f->bat_soc);
 
 		pos += snprintf(buf + pos, sizeof(buf) - pos,
+		        "TEMP_BAT | Bateria(DS18B20): %.2f C | Heater: %s\r\n",
+		        f->bat_temp, f->heater_on ? "ON" : "OFF");
+
+		pos += snprintf(buf + pos, sizeof(buf) - pos,
 				"===========================\r\n");
+
 
 		HAL_UART_Transmit(&huart2, (uint8_t*) buf, pos, HAL_MAX_DELAY);
 	}
