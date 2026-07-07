@@ -1,0 +1,6 @@
+../Drivers/STM32WLxx_HAL_Driver/Inc/stm32wlxx_ll_rcc.h:1257:22:LL_RCC_LSE_SetDriveCapability	16	static
+../Core/Src/main.c:105:17:tlv_decode	40	static
+../Core/Src/main.c:236:14:telemetry_print	688	static
+../Core/Src/main.c:310:6:main	72	static
+../Core/Src/main.c:367:7:SystemClock_Config	112	static
+../Core/Src/main.c:418:7:Error_Handler	4	static,ignoring_inline_asm
